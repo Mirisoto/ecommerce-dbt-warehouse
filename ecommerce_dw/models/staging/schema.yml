@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Clientes limpios con ciudades normalizadas."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_products
+    description: "Catálogo de productos con precios tipados."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: "Pedidos deduplicados mediante ROW_NUMBER()."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+              values: ['delivered', 'shipped', 'cancelled', 'returned']
+
+  - name: stg_order_items
+    description: "Líneas de pedido con importe total calculado (line_total)."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+              to: ref('stg_orders')
+              field: order_id
