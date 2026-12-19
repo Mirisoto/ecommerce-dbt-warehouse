@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data and Local Database
+data/raw/
+*.duckdb
+*.duckdb.wal
+
+# dbt Temporary Files
+ecommerce_dw/target/
+ecommerce_dw/dbt_packages/
+ecommerce_dw/logs/

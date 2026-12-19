@@ -9,7 +9,7 @@ RAW_DIR.mkdir(parents=True, exist_ok=True)
 def generate_ecommerce_data(seed: int = 42) -> None:
     rng = np.random.default_rng(seed)
 
-    # 1. Clientes (10.000)
+    # 1. Customers (10.000)
     n_customers = 10_000
     cities = ["Madrid", "Barcelona", "Valencia", "Sevilla", "Bilbao", "Valladolid", "  madrid ", "barcelona"]
     customers = pd.DataFrame({
@@ -18,7 +18,7 @@ def generate_ecommerce_data(seed: int = 42) -> None:
         "signup_date": pd.to_datetime("2024-01-01") + pd.to_timedelta(rng.integers(0, 730, size=n_customers), unit="D"),
     })
 
-    # 2. Productos (300)
+    # 2. Products (300)
     n_products = 300
     categories = ["Electronics", "Home", "Fashion", "Sports", "Books", "Beauty"]
     products = pd.DataFrame({
@@ -27,7 +27,7 @@ def generate_ecommerce_data(seed: int = 42) -> None:
         "unit_price": np.round(rng.uniform(8.0, 450.0, size=n_products), 2),
     })
 
-    # 3. Pedidos (50.000)
+    # 3. orders (50.000)
     n_orders = 50_000
     statuses = ["delivered", "shipped", "cancelled", "returned"]
     order_dates = pd.to_datetime("2025-01-01") + pd.to_timedelta(rng.integers(0, 700, size=n_orders), unit="D")
@@ -40,13 +40,13 @@ def generate_ecommerce_data(seed: int = 42) -> None:
         "order_date": order_dates,
         "delivered_date": order_dates + pd.to_timedelta(delivery_days, unit="D"),
     })
-    # Si el pedido fue cancelado, no tiene fecha de entrega
+    # If the order was canceled, there is no delivery date.
     orders.loc[orders["order_status"] == "cancelled", "delivered_date"] = pd.NaT
 
-    # Metemos 50 filas duplicadas a propósito para limpiarlas en Silver
+    #  We intentionally add 50 duplicate rows so we can clean them up in Silver
     orders = pd.concat([orders, orders.sample(50, random_state=seed)], ignore_index=True)
 
-    # 4. Líneas de pedido (~85.000)
+    # 4. Order Lines (~85.000)
     n_items = 85_000
     sampled_products = products.sample(n_items, replace=True, random_state=seed).reset_index(drop=True)
     order_items = pd.DataFrame({
@@ -57,7 +57,7 @@ def generate_ecommerce_data(seed: int = 42) -> None:
         "unit_price": sampled_products["unit_price"],
     })
 
-    # Guardar en data/raw como CSV (capa Bronze)
+    # Save to data/raw as a CSV file (Bronze cover)
     customers.to_csv(RAW_DIR / "customers.csv", index=False)
     products.to_csv(RAW_DIR / "products.csv", index=False)
     orders.to_csv(RAW_DIR / "orders.csv", index=False)
