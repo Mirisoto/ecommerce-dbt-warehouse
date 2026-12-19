@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "Fact table at order grain combining order metadata, delivery time, and aggregated item totals."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_total
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: "Customer dimension enriched with order history and delivered lifetime value (LTV)."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: lifetime_value
+        data_tests:
+          - not_null
+
+  - name: dim_products
+    description: "Product dimension enriched with total units sold and revenue."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: total_revenue
+        data_tests:
+          - not_null
